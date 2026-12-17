@@ -360,6 +360,8 @@ rangos distintos de un tercero, `tvpm` elige la versión más nueva que sirve pa
 `dependencies`, una lista de nombres. Haz commit de él: así todas las máquinas usan las mismas versiones. Queda desactualizado cuando `telvax.toml` tiene
 una dependencia o un requisito que no cubre, y `install`, `check`, `run`, `serve` y `build` bloquean de nuevo en ese caso.
 
+<a id="native-capabilities"></a>
+
 ## Capacidades nativas
 
 Los paquetes nativos de `tvpm`, incluido `tvpm install onnx-runtime`, se describen en la [referencia en inglés](https://telvax.github.io/telvax/1.0/reference/cli/#native-capabilities).
