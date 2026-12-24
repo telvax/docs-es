@@ -1,22 +1,49 @@
-> Traducido de [telvax/telvax@2253a54](https://github.com/telvax/telvax/commit/2253a54139c057b14d91eeded2259ee66e3a2148) (`README.md`).
+> Traducido de [telvax/telvax@94d3c4f](https://github.com/telvax/telvax/commit/94d3c4f66bf8fcc1f3f4bbd556827c6e55a4dc02) (`README.md`).
 
 <div align="center">
 
 # Telvax
 
-**Un lenguaje compilado y de tipado estático para datos, pipelines de ML y servicios de IA.**
+**Si compila, encaja.**
+
+Un lenguaje compilado y de tipado estático para datos, pipelines de ML y servicios de IA.
 
 [![CI](https://github.com/telvax/telvax/actions/workflows/ci.yml/badge.svg)](https://github.com/telvax/telvax/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/telvax/telvax?include_prereleases&label=release)](https://github.com/telvax/telvax/releases)
-[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#licencia)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-D7FF3F)](#licencia)
 
 [Documentación](https://telvax.github.io/telvax/) ·
+[Instalar](https://github.com/telvax/telvax/blob/main/docs/guide/install.md) ·
 [Recorrido](guide/tour.md) ·
 [Biblioteca estándar](https://github.com/telvax/telvax/blob/main/docs/reference/std.md) ·
 [Línea de comandos](https://github.com/telvax/telvax/blob/main/docs/reference/cli.md) ·
 [Discusiones](https://github.com/telvax/telvax/discussions)
 
 </div>
+
+## Instalar — binario precompilado, sin compilación
+
+Descarga el binario estable para tu sistema (macOS, Linux x86_64/arm64 o Windows x86_64). No se compila nada en tu
+máquina.
+
+```sh
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/telvax/telvax/main/scripts/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/telvax/telvax/main/scripts/install.ps1 | iex
+```
+
+El mismo punto de entrada admite Homebrew, WinGet, Scoop y los repositorios nativos de Linux
+(`TELVAX_METHOD=apt|dnf|pacman|brew|scoop|winget`), e instala `telvaxup`, el gestor de versiones del compilador,
+junto a `telvax` y `tvpm`.
+
+Abre una terminal nueva y ejecuta `telvax --version` (o `telvax doctor` para una comprobación completa del entorno).
+Para una compilación con `std.onnx`, véase la [guía de modelos](https://github.com/telvax/telvax/blob/main/docs/guide/models.md);
+para Docker y Colab, véase [Instalar Telvax](https://github.com/telvax/telvax/blob/main/docs/guide/install.md) y el
+[notebook de Colab](https://github.com/telvax/telvax/blob/main/benchmarks/fruit-classification/colab.ipynb).
 
 Telvax es un lenguaje de programación. Escribes programas en archivos de texto que terminan en `.tvx` y los ejecutas con
 el comando `telvax`, que instalas una sola vez. Está hecho para programas que trabajan con datos (tablas, CSV,
@@ -61,7 +88,7 @@ Un programa que no necesita ninguna preparación está en el [Inicio rápido](#i
 * **Tablas tipadas.** `Table[Row]` es una tabla Arrow cuyas columnas son los campos de `Row`; lee CSV, Parquet y Arrow, y ejecuta SQL.
 * **Servicios sin pegamento.** `@endpoint` convierte una función en una ruta JSON validada; `telvax build --serve` genera un solo binario y un Dockerfile.
 * **Los errores son valores.** `Result`, `Option`, `T?`, el operador `?` y `if x is Some(v)`.
-* **Herramientas incluidas.** Formateador, comprobador de tipos con tramos exactos, REPL, ejecutor de tests con cobertura, profiler, depurador (DAP), servidor de lenguaje, extensión de VS Code, gestor de paquetes (`tvpm`) y un kernel de Jupyter.
+* **Herramientas incluidas.** Formateador, comprobador de tipos con tramos exactos, REPL, ejecutor de tests con cobertura, profiler, depurador (DAP), servidor de lenguaje, extensión de VS Code, gestor de paquetes (`tvpm`), gestor de versiones (`telvaxup`) y un kernel de Jupyter; `telvax new`, `init`, `add`, `publish`, `upgrade`, `env` y `doctor` cubren los primeros pasos.
 * **Intérprete y backend nativo.** Ejecuta un programa de inmediato, o compílalo con MLIR y LLVM; hay generadores de StableHLO y PTX para aceleradores.
 
 ## Qué puedes construir
@@ -83,19 +110,18 @@ Cada uno viene con los comandos para ejecutarlo en [`guide/use-cases.md`](guide/
 curl -fsSL https://raw.githubusercontent.com/telvax/telvax/main/scripts/install.sh | sh
 ```
 
-No se abre nada al terminar: Telvax es una herramienta de línea de comandos, sin ventana y sin app. El script
-imprime una línea y coloca dos programas, `telvax` y `tvpm` (el gestor de paquetes), en `~/.telvax/bin`.
-En macOS y Linux no modifica tu `PATH`, así que añade la carpeta tú mismo (pon la línea en `~/.zshrc` o `~/.bashrc`
-para conservarla) y comprueba:
-
-```sh
-export PATH="$HOME/.telvax/bin:$PATH"
-telvax --version        # prints: telvax, then the version you installed
-```
+Abre una terminal nueva y ejecuta `telvax --version`. Telvax es una herramienta de línea de comandos, sin ventana y
+sin app: el script coloca `telvax`, `tvpm` (el gestor de paquetes) y `telvaxup` (el gestor de versiones) en
+`~/.telvax/bin`, y añade esa carpeta y `~/.telvaxup/shims` a tu `PATH`. `telvax upgrade` / `telvax env` usan
+`telvaxup` para instalar y cambiar versiones del compilador; `telvax self update` actualiza la carpeta instalada por
+el script y `telvax self uninstall` la quita. Define `TELVAX_METHOD` para delegar la instalación en un gestor de
+paquetes nativo (`apt`, `dnf`, `pacman`, `brew`, `scoop`, `winget`). Las opciones, los requisitos y todos los canales —incluidos
+los paquetes APT/DNF/Arch, Homebrew, WinGet, Scoop y `telvaxup`— están en
+[Instalar Telvax](https://github.com/telvax/telvax/blob/main/docs/guide/install.md).
 
 Si el shell responde `command not found: telvax`, falta la línea del `PATH`. Si no hay un binario
 para tu sistema, el script compila desde el código fuente (necesita [Rust](https://rustup.rs)) y `cargo` coloca los
-programas en `~/.cargo/bin`. Para compilar a mano: `cargo install --locked --path cli`.
+programas en `~/.cargo/bin`. Para compilar a mano: `cargo install --locked --git https://github.com/telvax/telvax telvax_cli telvax_pkg`.
 
 Se publican dos compilaciones para cada sistema: el `telvax` completo (unos 50 MB, con SQL y Parquet)
 y `telvax-lite` (unos 10 MB). La compilación lite tiene todo lo demás, tablas en memoria y CSV
