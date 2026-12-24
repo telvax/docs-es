@@ -1,6 +1,6 @@
 ---
 title: Telvax
-description: "Traducido de telvax/telvax@1b9bb66 (site/src/content/docs/index.mdx). Un lenguaje compilado y de tipado estático para datos, pipelines de ML y servicios de IA."
+description: "Traducido de telvax/telvax@94d3c4f (site/src/content/docs/index.mdx). Un lenguaje compilado y de tipado estático para datos, pipelines de ML y servicios de IA."
 template: splash
 hero:
   title: telvax
@@ -20,7 +20,7 @@ hero:
       icon: external
 ---
 
-{/* Traducido de telvax/telvax@1b9bb6680ccb6c276769f583cb9bd0100730325e (site/src/content/docs/index.mdx). */}
+{/* Traducido de telvax/telvax@94d3c4f66bf8fcc1f3f4bbd556827c6e55a4dc02 (site/src/content/docs/index.mdx). */}
 
 ```telvax
 import std.ai.embeddings.OllamaEmbedder
@@ -60,15 +60,21 @@ fn handle(payload: QueryPayload) -> Result[Tensor[f32, 768], Status]:
 curl -fsSL https://raw.githubusercontent.com/telvax/telvax/main/scripts/install.sh | sh
 ```
 
-No se abre nada al terminar: Telvax es una herramienta de línea de comandos, sin ventana y sin app. El script coloca
-`telvax` y `tvpm` en `~/.telvax/bin` y, en macOS y Linux, no modifica tu `PATH`, así que añade la carpeta y comprueba:
+Abre una terminal nueva y ejecuta `telvax --version` (o `telvax doctor` para una comprobación completa del
+entorno). No se abre nada al terminar: Telvax es una herramienta de línea de comandos, sin ventana y sin app. El
+script coloca `telvax`, `tvpm` (el gestor de paquetes) y `telvaxup` (el gestor de versiones) en `~/.telvax/bin`,
+añade esa carpeta y `~/.telvaxup/shims` a tu `PATH` en el archivo de inicio de tu shell, y deja tu `PATH` sin
+tocar si usas `TELVAX_NO_MODIFY_PATH=1` (entonces añade la carpeta tú mismo).
 
-```sh
-export PATH="$HOME/.telvax/bin:$PATH"
-telvax --version
-```
+El mismo punto de entrada admite Homebrew, WinGet, Scoop y los repositorios nativos de Linux
+(`TELVAX_METHOD=apt|dnf|pacman|brew|scoop|winget`), además del archivo autónomo de la release por defecto: los
+canales APT, DNF y Arch instalan en `/usr/bin` y requieren `sudo`. `telvaxup install <versión>` y
+`telvaxup use <versión>` permiten cambiar entre releases; `telvax upgrade` y `telvax env` los usan, y
+`telvax self update` / `telvax self uninstall` actualizan o quitan lo que instaló el script. Si no hay un
+binario para tu sistema, el script compila desde el código fuente (necesita [Rust](https://rustup.rs)). Los
+requisitos, las opciones, la firma de los paquetes, la actualización y la desinstalación están en
+[Instalar Telvax](guide/install/).
 
-Si no hay un binario para tu sistema, el script compila desde el código fuente (necesita [Rust](https://rustup.rs)).
 En Windows, usa PowerShell:
 
 ```powershell
