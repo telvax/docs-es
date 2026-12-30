@@ -94,7 +94,7 @@ vectores, construye un prompt con los resultados y consulta un modelo, todo en u
 `|>`:
 
 ```telvax ignore
-answer = prompt |> llm.complete() |> std.text.trim()
+answer = prompt |> llm.complete() |> text.trim()
 ```
 
 ```sh
@@ -112,7 +112,7 @@ habla con los reales.
 
 ```telvax
 fn count_words(text):
-    counts = std.map.new()
+    counts = map.new()
     for word in text.to_lowercase().split(" "):
         seen = counts.get(word).unwrap_or(0)
         counts.insert(word, seen + 1)
