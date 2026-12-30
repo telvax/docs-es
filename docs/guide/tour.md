@@ -138,7 +138,7 @@ Los nombres se comprueban contra la función: un nombre mal escrito o repetido e
 la línea anterior:
 
 ```telvax ignore
-answer = prompt |> llm.complete() |> std.text.trim()
+answer = prompt |> llm.complete() |> text.trim()
 
 docs = query
     |> embed()
@@ -161,13 +161,13 @@ como cualquier otra.
 
 ```telvax
 fn forward(x, w):
-    x |> std.tensor.matmul(w) |> std.tensor.relu()  # [2,3] x [3,2] -> [2,2], checked
+    x |> tensor.matmul(w) |> tensor.relu()  # [2,3] x [3,2] -> [2,2], checked
 
 fn best(t):
-    t |> std.table.sql("SELECT * FROM t WHERE score > 0.5 ORDER BY score DESC")
+    t |> table.sql("SELECT * FROM t WHERE score > 0.5 ORDER BY score DESC")
 
 fn mean_score(t):
-    std.tensor.mean(t.score)  # a zero-copy column
+    tensor.mean(t.score)  # a zero-copy column
 
 fn main():
     x = tensor.from_rows([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
@@ -402,7 +402,9 @@ fn latest(t: Table[Event]) -> Table[Event]:
 fn next_day(day: Date) -> Date:
     day + 1
 
-fn later(at: Timestamp, wait: std.time.Duration) -> Timestamp:
+import time.Duration
+
+fn later(at: Timestamp, wait: Duration) -> Timestamp:
     at + wait
 ```
 
@@ -427,21 +429,21 @@ argumento es el número de filas por lote y debe ser al menos 1.
 
 ```telvax
 fn sample(path):
-    let lazy: Table[{id: Int, region: Text}] = std.table.lazy_parquet(path, 65536)
+    let lazy: Table[{id: Int, region: Text}] = table.lazy_parquet(path, 65536)
     lazy.filter(r => r.region == "north").take(100).to_rows()
 
 fn how_many(path):
-    let lazy: Table[{id: Int, region: Text}] = std.table.lazy_csv(path, 65536)
+    let lazy: Table[{id: Int, region: Text}] = table.lazy_csv(path, 65536)
     lazy.len()
 
 fn all_rows(path):
-    let lazy: Table[{id: Int, region: Text}] = std.table.lazy_csv(path, 65536)
-    std.table.collect(lazy)
+    let lazy: Table[{id: Int, region: Text}] = table.lazy_csv(path, 65536)
+    table.collect(lazy)
 ```
 
 ```telvax
 fn total_score(path):
-    let parts: List[Table[{id: Int, score: Float}]] = std.table.read_parquet_batches(path, 100000)
+    let parts: List[Table[{id: Int, score: Float}]] = table.read_parquet_batches(path, 100000)
     var sum = 0.0
     for part in parts:
         sum += part.score.sum()
@@ -463,10 +465,10 @@ live puede pasar en su lugar el vector de `OllamaEmbedder.embed`.
 
 ```telvax
 fn retrieve(question):
-    store = std.vecstore.new(768, "cosine")
-    store.insert(std.vecstore.embed("Telvax types tensor shapes"), Doc(title: "types", topic: "lang"))
-    store.insert(std.vecstore.embed("A vector store keeps embeddings"), Doc(title: "rag", topic: "rag"))
-    q = std.vecstore.embed(question)
+    store = vecstore.new(768, "cosine")
+    store.insert(vecstore.embed("Telvax types tensor shapes"), Doc(title: "types", topic: "lang"))
+    store.insert(vecstore.embed("A vector store keeps embeddings"), Doc(title: "rag", topic: "rag"))
+    q = vecstore.embed(question)
     store.search(q, 2, d => d.topic == "rag")
 ```
 
@@ -509,7 +511,7 @@ payload, y hay como máximo uno. `/a/{x}` y `/a/{y}` son la misma ruta.
 Un parámetro de tipo `Request` recibe la petición. No forma parte del payload, y hay como máximo uno:
 
 ```telvax ignore
-import std.http.Request
+import http.Request
 
 @endpoint(DELETE, "/v1/cache")
 fn clear(req):
@@ -532,7 +534,7 @@ stored_at = {}
 fn lookup(text):
     match stored_at.get(text):
         case Some(t):
-            if std.time.now() - t < 300.0:
+            if time.now() - t < 300.0:
                 cache.get(text)
             else:
                 None
@@ -549,7 +551,7 @@ llena, olvida una entrada `ttl_seconds` después de guardarla, y se comparte ent
 `stored_at` y el borrado a mano no hacen falta:
 
 ```telvax ignore
-cache = std.cache.new(10000, 300.0)
+cache = cache.new(10000, 300.0)
 
 fn lookup(text):
     cache.get(text)
@@ -567,7 +569,7 @@ su shard.
 Un endpoint responde `200` con el valor como JSON. Para elegir el estado o añadir cabeceras, devuelve una `Response`:
 
 ```telvax ignore
-import std.http.Response
+import http.Response
 
 @endpoint(POST, "/v1/analyze_batch")
 fn submit(input):
@@ -597,7 +599,7 @@ async fn work(id: Text, texts: List[Text]):
 fn start(input):
     id = new_id()
     jobs.insert(id, "running")
-    std.task.spawn(work(id, input.texts))
+    task.spawn(work(id, input.texts))
     Ok(Response.new(Accepted(job_id: id)).status(202))
 ```
 
@@ -616,8 +618,8 @@ fn start(input):
 cliente lee, y cada `sink.send(...)` es un evento, enviado de inmediato:
 
 ```telvax ignore
-import std.http.Response
-import std.http.Sink
+import http.Response
+import http.Sink
 
 @endpoint(POST, "/v1/analyze_stream")
 fn stream(input):
@@ -641,9 +643,9 @@ fn stream(input):
 cambió, y `query` da las filas como una lista de un `type` que escribes tú:
 
 ```telvax ignore
-import std.db.postgres.PostgresClient
+import db.postgres.PostgresClient
 
-db = PostgresClient.connect(std.env.get("DATABASE_URL").unwrap())
+db = PostgresClient.connect(env.get("DATABASE_URL").unwrap())
 
 fn finish(id, result):
     db.execute("UPDATE jobs SET status = $1, result = $2 WHERE id = $3", ("done", result, id))
@@ -673,10 +675,10 @@ servidor lista con su propio nombre, `cache_hit`:
 fn lookup(key):
     match cache.get(key):
         case Some(v):
-            std.metrics.count("cache_hit")
+            metrics.count("cache_hit")
             Some(v)
         case None:
-            std.metrics.count("cache_miss")
+            metrics.count("cache_miss")
             None
 ```
 
@@ -723,9 +725,9 @@ Tu propio middleware envuelve cada petición. Una función marcada con `@middlew
 cadena, y da una `Response`; la línea `middleware:` del bloque los lista, el más externo primero:
 
 ```telvax ignore
-import std.http.Next
-import std.http.Request
-import std.http.Response
+import http.Next
+import http.Request
+import http.Response
 
 @middleware
 fn version_header(req, next):
@@ -805,7 +807,7 @@ fn work(item):
     ...
 
 fn run_all(jobs):
-    std.dist.map(jobs, work)
+    dist.map(jobs, work)
 ```
 
 `std.dist.map` toma el *nombre* de una función de nivel superior. Se ejecuta en hilos locales por defecto;
@@ -897,7 +899,7 @@ La ruta es un literal de texto, relativa al directorio del archivo principal, as
 que no necesita archivos de datos a su lado:
 
 ```telvax
-lexicon = std.fs.embed("lexicons/vader.txt")
+lexicon = fs.embed("lexicons/vader.txt")
 ```
 
 No necesita ningún permiso, porque el archivo se lee al construir, no por el programa en ejecución. Un archivo que no
@@ -983,13 +985,13 @@ fn fake_read(path: Text):
     Ok("from the test")
 
 fn test_total():
-    std.test.mock(price, item => 7)
+    test.mock(price, item => 7)
     assert_eq(total("a"), 14)
-    assert_eq(std.test.calls(price), 1)
+    assert_eq(test.calls(price), 1)
 
 fn test_read():
-    std.test.mock("std.fs.read", fake_read)
-    assert_eq(std.fs.read("any.txt"), Ok("from the test"))
+    test.mock("fs.read", fake_read)
+    assert_eq(fs.read("any.txt"), Ok("from the test"))
 ```
 
 Una sustituta no puede llamar a la función que reemplaza. Las llamadas a través de métodos (`x.len()`) no pueden
@@ -1208,8 +1210,10 @@ usa un generador con semilla: la misma semilla da los mismos números, en todas 
 releases.
 
 ```telvax
+import random.Generator
+
 fn main():
-    g = std.random.Generator.new(42)
+    g = Generator.new(42)
     print(f"{g.int(1, 6)}")
     print(f"{g.float()}")
     print(f"{g.shuffle([1, 2, 3, 4])}")
@@ -1226,7 +1230,7 @@ conserva `uuid` para eso.
 
 ```telvax
 fn demo(text):
-    counts = std.map.new()
+    counts = map.new()
     for word in text.split(" "):
         seen = counts.get(word).unwrap_or(0)  # Int?
         counts.insert(word, seen + 1)
